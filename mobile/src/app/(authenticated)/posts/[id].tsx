@@ -1,5 +1,7 @@
 import axios from '@/api/axios'
 import Button from '@/src/components/button'
+import ScreenBackground from '@/src/components/screen-background'
+import { useTheme } from '@/contexts/theme-context'
 import { useAuth } from '@/contexts/auth-context'
 import { confirmAction, isEdited, notify, Post, storageUrl } from '@/src/lib/utils'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
@@ -9,6 +11,7 @@ import { ActivityIndicator, Image, ScrollView, Text, View } from 'react-native'
 export default function PostById() {
     const { id } = useLocalSearchParams()
     const { user } = useAuth()
+    const { isDark } = useTheme()
     const [post, setPost] = useState<Post>()
     const [loading, setLoading] = useState(false)
     const [deleting, setDeleting] = useState(false)
@@ -60,34 +63,34 @@ export default function PostById() {
     const author = post.user?.name || 'Unknown'
 
     return (
-        <ScrollView className='bg-white' contentContainerStyle={{ padding: 24, gap: 12 }}>
+        <ScreenBackground><ScrollView style={{ backgroundColor: 'transparent' }} contentContainerStyle={{ padding: 24, gap: 12, width: '100%', maxWidth: 760, alignSelf: 'center' }}>
             {!!post.image && (
                 <Image source={{ uri: storageUrl(post.image) }} className='h-72 w-full rounded-xl bg-gray-200' resizeMode='cover' />
             )}
             <View className='flex-row items-center'>
-                <View className='mr-2 h-9 w-9 items-center justify-center rounded-full bg-[#e60023]'>
+                <View className='mr-2 h-9 w-9 items-center justify-center rounded-full bg-[#7657E8]'>
                     <Text className='font-bold text-white'>{author[0].toUpperCase()}</Text>
                 </View>
-                <Text className='font-bold'>{author}</Text>
+                <Text className={`font-bold ${isDark ? 'text-white' : 'text-zinc-900'}`}>{author}</Text>
             </View>
-            <Text className='text-2xl font-bold'>{post.title}</Text>
-            <Text className='text-base text-gray-700'>{post.description}</Text>
+            <Text className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-zinc-900'}`}>{post.title}</Text>
+            <Text className={`text-base ${isDark ? 'text-zinc-300' : 'text-gray-700'}`}>{post.description}</Text>
             {isEdited(post) && <Text className='text-xs text-gray-400'>(edited)</Text>}
 
             {mine && (
-            <View className='mt-4 gap-3'>
-                <Button
+            <View className='mt-4 flex-row gap-3'>
+                <View style={{ flex: 1 }}><Button
                     label='Edit Post'
                     onPress={() => router.push({ pathname: '/posts/edit/[id]', params: { id: String(id) } })}
-                />
-                <Button
+                /></View>
+                <View style={{ flex: 1 }}><Button
                     label={deleting ? 'Deleting...' : 'Delete Post'}
                     variant='outline'
                     onPress={handleDelete}
                     disabled={deleting}
-                />
+                /></View>
             </View>
             )}
-        </ScrollView>
+        </ScrollView></ScreenBackground>
     )
 }
