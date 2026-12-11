@@ -1,18 +1,15 @@
-import axios from '@/api/axios';
-import { useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { ActivityIndicator, Image, Text, View } from 'react-native';
-
-type PostProps = {
-    title: string;
-    description: string;
-    image: string;
-}
+import axios from '@/api/axios'
+import Button from '@/src/components/button'
+import { confirmAction, notify, Post, storageUrl } from '@/src/lib/utils'
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
+import { useCallback, useState } from 'react'
+import { ActivityIndicator, Image, ScrollView, Text, View } from 'react-native'
 
 export default function PostById() {
     const { id } = useLocalSearchParams()
-    const [post, setPost] = useState<PostProps>()
+    const [post, setPost] = useState<Post>()
     const [loading, setLoading] = useState(false)
+    const [deleting, setDeleting] = useState(false)
 
     const getPostById = async () => {
         setLoading(true)
@@ -26,21 +23,57 @@ export default function PostById() {
         }
     }
 
+    // Runs each time this screen is shown, so it refreshes after an edit
     useFocusEffect(useCallback(() => {
         getPostById()
     }, []))
 
-    return loading ? (
-        <View className="flex-1 justify-center items-center">
-            <ActivityIndicator size="large" />
-        </View>
-    ) : (
-        <View className='flex-1 p-6'>
-            <Image source={{ uri: `${process.env.EXPO_PUBLIC_API_URL}/storage/${post?.image}` }} className='h-40' />
-            <View className='gap-2 p-2'>
-                <Text className='font-bold text-xl'>{post?.title}</Text>
-                <Text className='text-sm text-gray-700'>{post?.description}</Text>
+    const handleDelete = () =>
+        confirmAction('Delete post', 'Are you sure you want to delete this post?', async () => {
+            setDeleting(true)
+            try {
+                await axios.delete(`/post/${id}`)
+                // After OK, go to Home. Home reloads its list when it comes into view.
+                notify('Success', 'Post deleted successfully.', () => router.navigate('/home'))
+            } catch (e: any) {
+                notify('Error', e.response?.data?.message ?? 'Could not delete the post.')
+            } finally {
+                setDeleting(false)
+            }
+        })
+
+    if (loading && !post) {
+        return (
+            <View className='flex-1 items-center justify-center'>
+                <ActivityIndicator size='large' />
             </View>
-        </View>
+        )
+    }
+
+    if (!post) {
+        return <Text className='mt-10 text-center text-gray-500'>Post not found.</Text>
+    }
+
+    return (
+        <ScrollView className='bg-white' contentContainerStyle={{ padding: 24, gap: 12 }}>
+            {!!post.image && (
+                <Image source={{ uri: storageUrl(post.image) }} className='h-72 w-full rounded-xl bg-gray-200' resizeMode='cover' />
+            )}
+            <Text className='text-2xl font-bold'>{post.title}</Text>
+            <Text className='text-base text-gray-700'>{post.description}</Text>
+
+            <View className='mt-4 gap-3'>
+                <Button
+                    label='Edit Post'
+                    onPress={() => router.push({ pathname: '/posts/edit/[id]', params: { id: String(id) } })}
+                />
+                <Button
+                    label={deleting ? 'Deleting...' : 'Delete Post'}
+                    variant='outline'
+                    onPress={handleDelete}
+                    disabled={deleting}
+                />
+            </View>
+        </ScrollView>
     )
 }

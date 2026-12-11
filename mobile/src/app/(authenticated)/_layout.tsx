@@ -9,6 +9,12 @@ export default function DefaultLayout() {
       <Stack.Screen name="posts/create" options={{
         headerTitle: "Create Post"
       }} />
+      <Stack.Screen name="posts/[id]" options={{
+        headerTitle: "Post Details"
+      }} />
+      <Stack.Screen name="posts/edit/[id]" options={{
+        headerTitle: "Edit Post"
+      }} />
     </Stack>
   )
 }

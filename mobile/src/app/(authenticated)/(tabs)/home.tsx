@@ -1,57 +1,63 @@
 import axios from "@/api/axios";
-import Button from "@/src/components/button";
 import Card from "@/src/components/card";
+import { Post, storageUrl } from "@/src/lib/utils";
 import { router, useFocusEffect } from "expo-router";
-import { useCallback, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
-
-type PostProps = {
-  id: number;
-  title: string;
-  description: string;
-  image: string;
-}
+import { Plus } from "lucide-react-native";
+import { useCallback, useState } from "react";
+import { FlatList, Pressable, Text, TouchableOpacity } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function Home() {
-  const [posts, setPosts] = useState<PostProps[]>()
-  const [loading, setLoading] = useState(false)
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [loading, setLoading] = useState(false);
 
-  const getPost = async () => {
-    setLoading(true)
+  const getPosts = async () => {
+    setLoading(true);
     try {
-      const { data } = await axios.get('/post')
-
-      setPosts(data?.posts)
+      const { data } = await axios.get("/post");
+      setPosts(data?.posts ?? []);
     } catch (error) {
-      console.log(error)
+      console.log(error);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
-  useFocusEffect(useCallback(() => {
-    getPost()
-  }, []))
+  // Reload every time this screen comes into view (also after delete or edit)
+  useFocusEffect(useCallback(() => { getPosts(); }, []));
 
   return (
-    <ScrollView contentContainerStyle={{ flexGrow: 1 }} className="p-6">
-      {loading ? (
-        <View className="flex-1 justify-center items-center">
-          <ActivityIndicator size="large" />
-        </View>
-      ) : (
-        <View className="flex-1 gap-4">
-          <Button label="Add Post" onPress={() => router.push('/posts/create')} />
-          {posts?.map((post) => (
-            <Pressable key={post.id} onPress={() => router.push({
-              pathname: '/posts/[id]',
-              params: { id: post.id }
-            })}>
-              <Card title={post.title} description={post.description} image={`${process.env.EXPO_PUBLIC_API_URL}/storage/${post.image}`} />
-            </Pressable>
-          ))}
-        </View>
-      )}
-    </ScrollView>
-  )
+    <SafeAreaView className="flex-1 bg-gray-50" edges={["top"]}>
+      <Text className="p-4 text-2xl font-bold">Home</Text>
+
+      <FlatList
+        data={posts}
+        keyExtractor={(post) => String(post.id)}
+        refreshing={loading}
+        onRefresh={getPosts}
+        contentContainerStyle={{ padding: 12, gap: 12, paddingBottom: 100 }}
+        ListEmptyComponent={
+          <Text className="mt-10 text-center text-gray-500">
+            {loading ? "Loading posts..." : "No posts yet. Tap + to create one!"}
+          </Text>
+        }
+        renderItem={({ item }) => (
+          <Pressable onPress={() => router.push({ pathname: "/posts/[id]", params: { id: item.id } })}>
+            <Card
+              title={item.title}
+              description={item.description}
+              image={storageUrl(item.image)}
+            />
+          </Pressable>
+        )}
+      />
+
+      <TouchableOpacity
+        className="absolute bottom-6 right-6 h-14 w-14 items-center justify-center rounded-full bg-[#e60023]"
+        onPress={() => router.push("/posts/create")}
+      >
+        <Plus color="#fff" size={28} />
+      </TouchableOpacity>
+    </SafeAreaView>
+  );
 }
