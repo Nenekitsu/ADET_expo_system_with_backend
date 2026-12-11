@@ -33,6 +33,7 @@ export default function Register() {
       router.replace('/home');
     } catch (e: any) {
       if (e.response?.data?.errors) setError(e.response.data.errors);
+      else if (e.response?.data?.message) setMessage(e.response.data.message);
       else setMessage('Cannot reach the server. Check your connection.');
     } finally {
       setLoading(false);

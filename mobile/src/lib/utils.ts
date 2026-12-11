@@ -3,10 +3,18 @@ import { Alert, Platform } from 'react-native';
 // A post as the template backend returns it
 export type Post = {
   id: number;
+  user_id: number;
   title: string;
   description: string;
   image: string | null;
+  created_at: string;
+  updated_at: string;
+  user?: { id: number; name: string }; // the author
 };
+
+// A post counts as edited when it was saved again after it was created
+export const isEdited = (post: Post) =>
+  new Date(post.updated_at).getTime() - new Date(post.created_at).getTime() > 1000;
 
 // Full web address of an image saved by Laravel (needs `php artisan storage:link`)
 export const storageUrl = (path?: string | null) =>

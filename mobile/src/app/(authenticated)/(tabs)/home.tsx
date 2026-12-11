@@ -1,13 +1,15 @@
 import axios from "@/api/axios";
+import { useAuth } from "@/contexts/auth-context";
 import Card from "@/src/components/card";
-import { Post, storageUrl } from "@/src/lib/utils";
+import { confirmAction, isEdited, notify, Post, storageUrl } from "@/src/lib/utils";
 import { router, useFocusEffect } from "expo-router";
-import { Plus } from "lucide-react-native";
+import { Pencil, Trash2 } from "lucide-react-native";
 import { useCallback, useState } from "react";
-import { FlatList, Pressable, Text, TouchableOpacity } from "react-native";
+import { FlatList, Pressable, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function Home() {
+  const { user } = useAuth();
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -23,8 +25,18 @@ export default function Home() {
     }
   };
 
-  // Reload every time this screen comes into view (also after delete or edit)
+  // Reload every time this screen comes into view (also after create, edit or delete)
   useFocusEffect(useCallback(() => { getPosts(); }, []));
+
+  const removePost = (id: number) =>
+    confirmAction("Delete post", "Are you sure you want to delete this post?", async () => {
+      try {
+        await axios.delete(`/post/${id}`);
+        setPosts((prev) => prev.filter((p) => p.id !== id));
+      } catch (e: any) {
+        notify("Error", e.response?.data?.message ?? "Could not delete the post.");
+      }
+    });
 
   return (
     <SafeAreaView className="flex-1 bg-gray-50" edges={["top"]}>
@@ -35,29 +47,40 @@ export default function Home() {
         keyExtractor={(post) => String(post.id)}
         refreshing={loading}
         onRefresh={getPosts}
-        contentContainerStyle={{ padding: 12, gap: 12, paddingBottom: 100 }}
+        contentContainerStyle={{ padding: 12, gap: 12, paddingBottom: 24 }}
         ListEmptyComponent={
           <Text className="mt-10 text-center text-gray-500">
-            {loading ? "Loading posts..." : "No posts yet. Tap + to create one!"}
+            {loading ? "Loading posts..." : "No posts yet. Tap Create to add one!"}
           </Text>
         }
-        renderItem={({ item }) => (
-          <Pressable onPress={() => router.push({ pathname: "/posts/[id]", params: { id: item.id } })}>
-            <Card
-              title={item.title}
-              description={item.description}
-              image={storageUrl(item.image)}
-            />
-          </Pressable>
-        )}
-      />
+        renderItem={({ item }) => {
+          const mine = item.user_id === user?.id; // edit and delete only on your own posts
 
-      <TouchableOpacity
-        className="absolute bottom-6 right-6 h-14 w-14 items-center justify-center rounded-full bg-[#e60023]"
-        onPress={() => router.push("/posts/create")}
-      >
-        <Plus color="#fff" size={28} />
-      </TouchableOpacity>
+          return (
+            <Pressable onPress={() => router.push({ pathname: "/posts/[id]", params: { id: item.id } })}>
+              <Card
+                title={item.title}
+                description={item.description}
+                image={storageUrl(item.image)}
+                author={item.user?.name}
+                edited={isEdited(item)}
+                actions={
+                  mine ? (
+                    <View className="flex-row gap-4">
+                      <TouchableOpacity onPress={() => router.push({ pathname: "/posts/edit/[id]", params: { id: item.id } })}>
+                        <Pencil size={20} color="#111" />
+                      </TouchableOpacity>
+                      <TouchableOpacity onPress={() => removePost(item.id)}>
+                        <Trash2 size={20} color="#e60023" />
+                      </TouchableOpacity>
+                    </View>
+                  ) : undefined
+                }
+              />
+            </Pressable>
+          );
+        }}
+      />
     </SafeAreaView>
   );
 }

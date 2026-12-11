@@ -58,4 +58,21 @@ class AuthController extends Controller
             'user' => $request->user()
         ], 200);
     }
+
+    // ADDED: Edit Profile (PUT /api/user)
+    public function updateProfile(Request $request)
+    {
+        $data = $request->validate([
+            'name' => 'required|string|max:255',
+            'bio' => 'nullable|string|max:500',
+            'location' => 'nullable|string|max:255',
+            'birthday' => 'nullable|string|max:50',
+        ]);
+
+        $request->user()->update($data);
+
+        return response()->json([
+            'user' => $request->user()->fresh()
+        ], 200);
+    }
 }

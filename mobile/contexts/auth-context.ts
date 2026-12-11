@@ -12,6 +12,10 @@ type User = {
   id: number;
   name: string;
   email: string;
+  // ADDED: profile fields (null until the user fills them in)
+  bio?: string | null;
+  location?: string | null;
+  birthday?: string | null;
 };
 
 type AuthContextType = {

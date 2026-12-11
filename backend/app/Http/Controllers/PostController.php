@@ -11,7 +11,9 @@ class PostController extends Controller
     // Get all posts
     public function getAllPost()
     {
-        $posts = Post::latest()
+        // ADDED: with('user:id,name') sends the author's id and name with every post
+        $posts = Post::with('user:id,name')
+            ->latest()
             ->get();
 
         return response()->json([
@@ -62,6 +64,15 @@ class PostController extends Controller
     {
         $post = Post::find($id);
 
+        // ADDED: stop missing posts and other people's posts
+        if (!$post) {
+            return response()->json(['message' => 'Post not found'], 404);
+        }
+
+        if ($post->user_id !== $request->user()->id) {
+            return response()->json(['message' => 'You can only edit your own posts.'], 403);
+        }
+
         $request->validate([
             'title' => 'sometimes|required|string|max:255',
             'description' => 'sometimes|required|string',
@@ -90,6 +101,15 @@ class PostController extends Controller
     public function deletePost(Request $request, $id)
     {
         $post = Post::find($id);
+
+        // ADDED: stop missing posts and other people's posts
+        if (!$post) {
+            return response()->json(['message' => 'Post not found'], 404);
+        }
+
+        if ($post->user_id !== $request->user()->id) {
+            return response()->json(['message' => 'You can only delete your own posts.'], 403);
+        }
         
         if ($post->image) {
             Storage::disk('public')->delete($post->image);

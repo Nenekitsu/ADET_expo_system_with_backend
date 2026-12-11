@@ -1,12 +1,14 @@
 import axios from '@/api/axios'
 import Button from '@/src/components/button'
-import { confirmAction, notify, Post, storageUrl } from '@/src/lib/utils'
+import { useAuth } from '@/contexts/auth-context'
+import { confirmAction, isEdited, notify, Post, storageUrl } from '@/src/lib/utils'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { useCallback, useState } from 'react'
 import { ActivityIndicator, Image, ScrollView, Text, View } from 'react-native'
 
 export default function PostById() {
     const { id } = useLocalSearchParams()
+    const { user } = useAuth()
     const [post, setPost] = useState<Post>()
     const [loading, setLoading] = useState(false)
     const [deleting, setDeleting] = useState(false)
@@ -54,14 +56,25 @@ export default function PostById() {
         return <Text className='mt-10 text-center text-gray-500'>Post not found.</Text>
     }
 
+    const mine = post.user_id === user?.id // only the author can edit or delete
+    const author = post.user?.name || 'Unknown'
+
     return (
         <ScrollView className='bg-white' contentContainerStyle={{ padding: 24, gap: 12 }}>
             {!!post.image && (
                 <Image source={{ uri: storageUrl(post.image) }} className='h-72 w-full rounded-xl bg-gray-200' resizeMode='cover' />
             )}
+            <View className='flex-row items-center'>
+                <View className='mr-2 h-9 w-9 items-center justify-center rounded-full bg-[#e60023]'>
+                    <Text className='font-bold text-white'>{author[0].toUpperCase()}</Text>
+                </View>
+                <Text className='font-bold'>{author}</Text>
+            </View>
             <Text className='text-2xl font-bold'>{post.title}</Text>
             <Text className='text-base text-gray-700'>{post.description}</Text>
+            {isEdited(post) && <Text className='text-xs text-gray-400'>(edited)</Text>}
 
+            {mine && (
             <View className='mt-4 gap-3'>
                 <Button
                     label='Edit Post'
@@ -74,6 +87,7 @@ export default function PostById() {
                     disabled={deleting}
                 />
             </View>
+            )}
         </ScrollView>
     )
 }
