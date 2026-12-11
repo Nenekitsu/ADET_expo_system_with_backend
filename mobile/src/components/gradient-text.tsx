@@ -10,9 +10,9 @@ export default function GradientText({ text, size = 32 }: Props) {
     <Svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
       <Defs>
         <LinearGradient id="vibely-wordmark" x1="0%" y1="0%" x2="100%" y2="0%">
-          <Stop offset="0%" stopColor="#C347EA" />
-          <Stop offset="55%" stopColor="#8545E9" />
-          <Stop offset="100%" stopColor="#168FF0" />
+          <Stop offset="0%" stopColor="#FFB4B4" />
+          <Stop offset="55%" stopColor="#F08080" />
+          <Stop offset="100%" stopColor="#A63A3D" />
         </LinearGradient>
       </Defs>
       <SvgText

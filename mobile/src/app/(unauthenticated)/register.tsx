@@ -2,6 +2,7 @@ import axios from '@/api/axios';
 import { useAuth } from '@/contexts/auth-context';
 import Button from '@/src/components/button';
 import Input from '@/src/components/input';
+import ScreenBackground from '@/src/components/screen-background';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -41,35 +42,35 @@ export default function Register() {
   };
 
   return (
-    <ScrollView className='bg-white' contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }} keyboardShouldPersistTaps='handled'>
-      <View className='gap-4 p-6'>
+    <ScreenBackground><ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }} keyboardShouldPersistTaps='handled'>
+      <View className='m-4 gap-4 rounded-3xl border border-red-900/20 bg-white p-6 shadow-lg'>
         <View className='mb-2 items-center'>
-          <Text className='text-3xl font-bold'>Create account</Text>
-          <Text className='text-gray-500'>Join and start pinning ideas</Text>
+          <Text className='text-3xl font-bold text-zinc-900'>Create account</Text>
+          <Text className='text-red-900'>Join and start pinning ideas</Text>
         </View>
 
         <View>
           <Input label='Name' value={name} onChangeText={setName} />
-          {error?.name && <Text className='text-[#e60023]'>{error.name[0]}</Text>}
+          {error?.name && <Text className='text-red-300'>{error.name[0]}</Text>}
         </View>
         <View>
           <Input label='Email' value={email} onChangeText={setEmail} autoCapitalize='none' keyboardType='email-address' />
-          {error?.email && <Text className='text-[#e60023]'>{error.email[0]}</Text>}
+          {error?.email && <Text className='text-red-300'>{error.email[0]}</Text>}
         </View>
         <View>
           <Input label='Password' value={password} onChangeText={setPassword} secureTextEntry={true} />
-          {error?.password && <Text className='text-[#e60023]'>{error.password[0]}</Text>}
+          {error?.password && <Text className='text-red-300'>{error.password[0]}</Text>}
         </View>
         <View>
           <Input label='Confirm Password' value={password_confirmation} onChangeText={setPasswordConfirmation} secureTextEntry={true} />
-          {error?.password_confirmation && <Text className='text-[#e60023]'>{error.password_confirmation[0]}</Text>}
+          {error?.password_confirmation && <Text className='text-red-300'>{error.password_confirmation[0]}</Text>}
         </View>
 
-        {!!message && <Text className='text-center text-[#e60023]'>{message}</Text>}
+        {!!message && <Text className='text-center text-red-300'>{message}</Text>}
 
         <Button label={loading ? 'Creating...' : 'Register'} onPress={handleRegister} disabled={loading} />
         <Button label='I already have an account' variant='outline' onPress={() => router.replace('/login')} />
       </View>
-    </ScrollView>
+    </ScrollView></ScreenBackground>
   )
 }

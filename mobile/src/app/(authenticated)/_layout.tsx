@@ -2,12 +2,12 @@ import { Stack } from "expo-router";
 
 export default function DefaultLayout() {
   return (
-    <Stack>
+    <Stack screenOptions={{ headerStyle: { backgroundColor: '#FFFFFF' }, headerTintColor: '#7F1D1D', headerTitleStyle: { fontWeight: '800' }, headerShadowVisible: false }}>
       <Stack.Screen name="(tabs)" options={{
         headerShown: false
       }} />
       <Stack.Screen name="posts/create" options={{
-        headerTitle: "Create Post"
+        headerShown: false
       }} />
       <Stack.Screen name="posts/[id]" options={{
         headerTitle: "Post Details"

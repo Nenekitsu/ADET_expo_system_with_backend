@@ -1,6 +1,7 @@
 import axios from '@/api/axios'
 import Button from '@/src/components/button'
 import Input from '@/src/components/input'
+import ScreenBackground from '@/src/components/screen-background'
 import { appendImage, notify, storageUrl } from '@/src/lib/utils'
 import * as ImagePicker from 'expo-image-picker'
 import { router, useLocalSearchParams } from 'expo-router'
@@ -88,20 +89,20 @@ export default function EditPost() {
     const shownImage = newImage ?? storageUrl(currentImage)
 
     return (
-        <ScrollView className='bg-white' contentContainerStyle={{ padding: 24, gap: 16 }} keyboardShouldPersistTaps='handled'>
+        <ScreenBackground><ScrollView contentContainerStyle={{ padding: 24, gap: 16 }} keyboardShouldPersistTaps='handled'>
             <View>
                 <Input label='Title' value={title} onChangeText={setTitle} />
-                {error?.title && <Text className='text-[#e60023]'>{error.title[0]}</Text>}
+                {error?.title && <Text className='text-red-300'>{error.title[0]}</Text>}
             </View>
             <View>
                 <Input label='Description' value={description} onChangeText={setDescription} multiline />
-                {error?.description && <Text className='text-[#e60023]'>{error.description[0]}</Text>}
+                {error?.description && <Text className='text-red-300'>{error.description[0]}</Text>}
             </View>
 
             {shownImage && (
                 <Image source={{ uri: shownImage }} className='h-52 w-full rounded-xl bg-gray-200' resizeMode='cover' />
             )}
-            {error?.image && <Text className='text-[#e60023]'>{error.image[0]}</Text>}
+            {error?.image && <Text className='text-red-300'>{error.image[0]}</Text>}
             <Text className='text-gray-500'>
                 {newImage ? 'New image selected.' : 'Leave the image as is to keep the current one.'}
             </Text>
@@ -109,9 +110,9 @@ export default function EditPost() {
             <Button label='Change Image' variant='outline' onPress={pickImage} />
             {newImage && <Button label='Keep Current Image' variant='outline' onPress={() => setNewImage(null)} />}
 
-            {!!message && <Text className='text-center text-[#e60023]'>{message}</Text>}
+            {!!message && <Text className='text-center text-red-300'>{message}</Text>}
 
             <Button label={saving ? 'Saving...' : 'Update Post'} onPress={handleUpdate} disabled={saving} />
-        </ScrollView>
+        </ScrollView></ScreenBackground>
     )
 }

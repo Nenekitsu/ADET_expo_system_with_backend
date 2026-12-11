@@ -7,10 +7,10 @@ interface InputProps extends TextInputProps {
 export default function Input({ label, ...props }: InputProps) {
     return (
         <View>
-            <Text className='mb-1 font-semibold text-gray-700'>{label}</Text>
+            <Text className="mb-1 font-semibold text-gray-700">{label}</Text>
             <TextInput
-                className='rounded-2xl bg-gray-100 px-4 py-3 text-base'
-                placeholderTextColor='#999'
+                style={{ borderRadius: 16, paddingHorizontal: 16, paddingVertical: 13, fontSize: 16, color: '#3F0A12', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: 'rgba(153,27,27,0.24)' }}
+                placeholderTextColor='#9F1239'
                 {...props}
             />
         </View>

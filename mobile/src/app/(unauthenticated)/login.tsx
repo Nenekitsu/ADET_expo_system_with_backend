@@ -49,31 +49,31 @@ export default function Login() {
             justifyContent: 'center',
             borderRadius: 28,
             borderWidth: 1,
-            borderColor: 'rgba(255,255,255,0.82)',
-            backgroundColor: 'rgba(255,255,255,0.68)',
+            borderColor: 'rgba(153,27,27,0.18)',
+            backgroundColor: '#FFFFFF',
             paddingHorizontal: 24,
             paddingVertical: 28,
-            shadowColor: '#6552B8',
+            shadowColor: '#991B1B',
             shadowOpacity: 0.20,
             shadowRadius: 20,
             shadowOffset: { width: 0, height: 9 },
             elevation: 5,
           }}>
-            <Text style={{ color: '#17152F', fontSize: 26, fontWeight: '800' }}>Welcome back</Text>
-            <Text style={{ color: '#6F6A86', fontSize: 14, marginTop: 3 }}>Log in to continue</Text>
+            <Text style={{ color: '#3F0A12', fontSize: 26, fontWeight: '800' }}>Welcome back</Text>
+            <Text style={{ color: '#7F1D1D', fontSize: 14, marginTop: 3 }}>Log in to continue</Text>
           </View>
 
-          <View style={{ gap: 14, borderRadius: 26, borderWidth: 1, borderColor: 'rgba(255,255,255,0.82)', backgroundColor: 'rgba(255,255,255,0.70)', padding: 20, shadowColor: '#6552B8', shadowOpacity: 0.16, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 4 }}>
+          <View style={{ gap: 14, borderRadius: 26, borderWidth: 1, borderColor: 'rgba(153,27,27,0.18)', backgroundColor: '#FFFFFF', padding: 20, shadowColor: '#991B1B', shadowOpacity: 0.16, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 4 }}>
             <View>
               <Input label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" />
-              {error?.email && <Text style={{ color: '#7657E8', marginTop: 4 }}>{error.email[0]}</Text>}
+              {error?.email && <Text style={{ color: '#FCA5A5', marginTop: 4 }}>{error.email[0]}</Text>}
             </View>
             <View>
               <Input label="Password" value={password} onChangeText={setPassword} secureTextEntry />
-              {error?.password && <Text style={{ color: '#7657E8', marginTop: 4 }}>{error.password[0]}</Text>}
+              {error?.password && <Text style={{ color: '#FCA5A5', marginTop: 4 }}>{error.password[0]}</Text>}
             </View>
 
-            {!!message && <Text style={{ color: '#7657E8', textAlign: 'center' }}>{message}</Text>}
+            {!!message && <Text style={{ color: '#FCA5A5', textAlign: 'center' }}>{message}</Text>}
 
             <View style={{ flexDirection: 'row', alignItems: 'stretch', gap: 10 }}>
               <View style={{ flex: 1 }}>
